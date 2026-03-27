@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8fd0ff"/>
+      <stop offset="100%" stop-color="#d8f3ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect y="560" width="1280" height="160" fill="#78b86f"/>
+  <path d="M0 590 Q320 430 640 590 T1280 590" fill="#c5b17d"/>
+  <circle cx="1030" cy="140" r="70" fill="#ffd768"/>
+  <rect x="560" y="380" width="90" height="180" fill="#35548b"/>
+  <rect x="545" y="350" width="120" height="60" fill="#f6f0de"/>
+  <circle cx="590" cy="330" r="28" fill="#f8d4be"/>
+  <text x="60" y="90" font-size="56" fill="#203254" font-family="serif">鬼ヶ島へ旅立つ</text>
+</svg>

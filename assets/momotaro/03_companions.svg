@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b7e4ff"/>
+      <stop offset="100%" stop-color="#e7f9ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect y="560" width="1280" height="160" fill="#82be75"/>
+  <circle cx="440" cy="450" r="70" fill="#c79057"/>
+  <circle cx="610" cy="450" r="70" fill="#8a6e56"/>
+  <ellipse cx="790" cy="430" rx="90" ry="50" fill="#e6f2ff"/>
+  <circle cx="690" cy="480" r="45" fill="#f3c39b"/>
+  <rect x="670" y="530" width="40" height="30" fill="#d15f44"/>
+  <text x="60" y="90" font-size="56" fill="#28443d" font-family="serif">犬・猿・キジと仲間になる</text>
+</svg>

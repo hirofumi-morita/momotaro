@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f4b39a"/>
+      <stop offset="100%" stop-color="#f6e6b4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect y="520" width="1280" height="200" fill="#8bcf88"/>
+  <rect x="120" y="300" width="280" height="220" fill="#7e5a3b"/>
+  <polygon points="100,320 260,190 420,320" fill="#603f25"/>
+  <rect x="780" y="250" width="90" height="260" fill="#5c6b7f"/>
+  <circle cx="825" cy="220" r="90" fill="#9db3d0"/>
+  <ellipse cx="920" cy="520" rx="160" ry="60" fill="#f58aa3"/>
+  <text x="60" y="90" font-size="56" fill="#3b2b23" font-family="serif">桃から生まれた桃太郎</text>
+</svg>

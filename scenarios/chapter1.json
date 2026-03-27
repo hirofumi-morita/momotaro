@@ -1,0 +1,48 @@
+﻿{
+  "initialSceneId": "room_entrance",
+  "scenes": [
+    {
+      "id": "room_entrance",
+      "text": "あなたは薄暗い部屋で目を覚ました。北に木の扉、机の上に鍵がある。",
+      "choices": [
+        {
+          "id": "take_key",
+          "label": "机の鍵を拾う",
+          "effects": [
+            { "type": "ADD_ITEM", "itemId": "rusty_key" },
+            { "type": "SET_FLAG", "key": "took_key", "value": true }
+          ]
+        },
+        {
+          "id": "open_door",
+          "label": "扉を開ける",
+          "conditions": [
+            { "type": "HAS_ITEM", "itemId": "rusty_key" }
+          ],
+          "nextSceneId": "hallway"
+        },
+        {
+          "id": "sleep_again",
+          "label": "もう一度眠る",
+          "effects": [{ "type": "END_GAME" }]
+        }
+      ]
+    },
+    {
+      "id": "hallway",
+      "text": "扉の先は長い廊下だった。外に続く光が見える。",
+      "choices": [
+        {
+          "id": "go_outside",
+          "label": "光の方へ進む",
+          "effects": [{ "type": "END_GAME" }]
+        },
+        {
+          "id": "go_back",
+          "label": "部屋へ戻る",
+          "nextSceneId": "room_entrance"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+﻿{
+  "initialSceneId": "chapter1_intro_village",
+  "scenes": [
+    {
+      "id": "chapter1_intro_village",
+      "text": "第一章・川と山の朝。昔々、ある村でおじいさんは山へ芝刈りに、おばあさんは川へ洗濯に出かけた。谷あいの風は冷たく、村には鬼ヶ島のうわさが重く漂っていた。",
+      "backgroundImage": "assets/momotaro/momotaro_01.png",
+      "choices": [],
+      "nextSceneId": "chapter1_big_peach"
+    },
+    {
+      "id": "chapter1_big_peach",
+      "text": "川下から流れてきたのは、舟ほどもある大きな桃だった。二人が家で桃を割ると中から赤子が現れ、桃太郎と名づけられる。月日は流れ、桃太郎は村一番の若者に育った。",
+      "backgroundImage": "assets/momotaro/momotaro_01.png",
+      "choices": [],
+      "nextSceneId": "chapter1_departure_choice"
+    },
+    {
+      "id": "chapter1_departure_choice",
+      "text": "鬼が村の年貢を奪ったという報せが届き、桃太郎は鬼ヶ島へ向かう決意をする。旅の岐路で、どの道を選ぶかが物語を分ける。",
+      "backgroundImage": "assets/momotaro/02_departure.svg",
+      "choices": [
+        { "id": "route_classic", "label": "きびだんごを持ち、正攻法で向かう", "nextSceneId": "chapter2_classic_dog" },
+        { "id": "route_grandpa", "label": "おじいさんに鬼退治を託す", "nextSceneId": "chapter2_grandpa_plan" },
+        { "id": "route_sf", "label": "山奥の研究所で未来装備を借りる", "nextSceneId": "chapter2_sf_lab" },
+        { "id": "route_horror", "label": "夜の鳥居を抜ける近道を選ぶ", "nextSceneId": "chapter2_horror_torii" }
+      ]
+    },
+
+    {
+      "id": "chapter2_classic_dog",
+      "text": "第二章・犬との出会い。峠道で腹をすかせた白い犬が、桃太郎の前に立ちはだかった。桃太郎がきびだんごを半分差し出すと、犬は尾を振り『鬼ヶ島まで案内する』と仲間になった。",
+      "backgroundImage": "assets/momotaro/03_companions.svg",
+      "choices": [],
+      "nextSceneId": "chapter2_classic_monkey"
+    },
+    {
+      "id": "chapter2_classic_monkey",
+      "text": "山腹の吊り橋で、いたずら好きのサルが荷を奪って木の上へ逃げた。桃太郎が怒る代わりにきびだんごを渡して事情を聞くと、サルは『鬼に森を荒らされた』と語り、罪滅ぼしに同行を願い出た。",
+      "backgroundImage": "assets/momotaro/03_companions.svg",
+      "choices": [],
+      "nextSceneId": "chapter2_classic_pheasant"
+    },
+    {
+      "id": "chapter2_classic_pheasant",
+      "text": "海辺の松林で、片翼を傷めたキジが鬼の矢を受けて倒れていた。桃太郎が手当てし、きびだんごを分けると、キジは空からの目となることを誓う。三匹がそろい、鬼ヶ島へ進軍する。",
+      "backgroundImage": "assets/momotaro/03_companions.svg",
+      "choices": [
+        { "id": "classic_front", "label": "正面から名乗りを上げて戦う", "nextSceneId": "chapter3_classic_gate" },
+        { "id": "classic_night", "label": "夜に奇襲して短期決戦を狙う", "nextSceneId": "chapter3_momo_trap" }
+      ]
+    },
+
+    {
+      "id": "chapter2_grandpa_plan",
+      "text": "第二章・おじいさん出陣。山へ芝刈りに出たおじいさんは、実は若い頃に鬼と渡り合った古強者だった。『わしが先陣を切る』と鉈を研ぎ、桃太郎に補給役を任せる。",
+      "backgroundImage": "assets/momotaro/02_departure.svg",
+      "choices": [],
+      "nextSceneId": "chapter2_grandpa_training"
+    },
+    {
+      "id": "chapter2_grandpa_training",
+      "text": "村外れの河原で、おじいさんは桃太郎へ足運びと間合いを叩き込む。桃太郎はきびだんごを配り、村の若者を守備隊としてまとめ上げた。",
+      "backgroundImage": "assets/momotaro/02_departure.svg",
+      "choices": [],
+      "nextSceneId": "chapter2_grandpa_decision"
+    },
+    {
+      "id": "chapter2_grandpa_decision",
+      "text": "鬼ヶ島行きの舟を前に、おじいさんは作戦の最終判断を桃太郎へ委ねる。",
+      "backgroundImage": "assets/momotaro/02_departure.svg",
+      "choices": [
+        { "id": "grandpa_support", "label": "桃太郎は後方支援に徹し、おじいさん本隊を活かす", "nextSceneId": "chapter3_grandpa_duel" },
+        { "id": "grandpa_split", "label": "二手に分かれて同時突入する", "nextSceneId": "chapter3_village_raid" }
+      ]
+    },
+
+    {
+      "id": "chapter2_sf_lab",
+      "text": "第二章・SF。山奥の旧天文台跡で、桃太郎は鬼ヶ島観測所を名乗る博士に出会う。鬼は機械化兵団へ進化しており、通常兵器では歯が立たないという。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter2_sf_upgrade"
+    },
+    {
+      "id": "chapter2_sf_upgrade",
+      "text": "博士は犬型偵察ドローン、サル型整備ユニット、キジ型偵察機を起動した。桃太郎は光刃刀と防護装甲を受け取り、鬼ヶ島上空の軌道航路へ向かう。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter2_sf_orbit"
+    },
+    {
+      "id": "chapter2_sf_orbit",
+      "text": "軌道エレベーター先端で、鬼の中枢AIが交戦通信を開いてくる。ここでの判断が、全面戦争か和平かを決める。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [
+        { "id": "sf_hack", "label": "中枢AIへ接続し、対話と再学習を試みる", "nextSceneId": "chapter3_sf_core" },
+        { "id": "sf_laser", "label": "桃太郎砲を最大出力で発射する", "nextSceneId": "chapter3_sf_overheat" }
+      ]
+    },
+
+    {
+      "id": "chapter2_horror_torii",
+      "text": "第二章・怪異。夜の鳥居をくぐると、潮の匂いは消え、足元には濡れた手形だけが続いていた。桃太郎の背後で、誰かが小さく笑う。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": [],
+      "nextSceneId": "chapter2_horror_whispers"
+    },
+    {
+      "id": "chapter2_horror_whispers",
+      "text": "霧の奥から犬の遠吠え、サルの悲鳴、キジの羽音が重なって聞こえる。しかし姿は見えず、提灯の火だけが逆さに燃え上がる。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": [],
+      "nextSceneId": "chapter2_horror_choice"
+    },
+    {
+      "id": "chapter2_horror_choice",
+      "text": "朽ちた門の向こうで仲間の名を呼ぶ声がした。本物か、罠か。桃太郎は一歩を選ばなければならない。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": [
+        { "id": "horror_chase", "label": "声を追って霧の奥へ進む", "nextSceneId": "chapter3_horror_swamp" },
+        { "id": "horror_escape", "label": "護符を焚いて村へ引き返す", "nextSceneId": "chapter3_horror_return" }
+      ]
+    },
+
+    {
+      "id": "chapter3_classic_gate",
+      "text": "第三章・決戦開幕。桃太郎は門前で名乗りを上げ、犬は盾を崩し、サルは鎖を外し、キジは見張り台を制圧した。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_classic_showdown"
+    },
+    {
+      "id": "chapter3_classic_showdown",
+      "text": "大広間で鬼の大将と激突。三匹が連携で隙を作り、桃太郎の一太刀が鬼の金棒を断つ。鬼たちは膝をつき、宝の返還を誓った。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_classic_victory_end"
+    },
+    {
+      "id": "chapter3_classic_victory_end",
+      "text": "王道エンディング。桃太郎一行は宝を村へ持ち帰り、川辺には再び笑い声が戻った。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": []
+    },
+
+    {
+      "id": "chapter3_momo_trap",
+      "text": "第三章・奇襲失敗。夜陰に紛れた上陸は、鬼の囮灯に誘導されていた。浜辺一帯に仕掛け矢が放たれ、隊列が崩れる。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_momo_laststand"
+    },
+    {
+      "id": "chapter3_momo_laststand",
+      "text": "桃太郎は仲間を逃がすため単身で立ち回るが、鬼将軍の一撃で膝をつく。犬とサルとキジの叫びが波音に消えた。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_momo_defeated_end"
+    },
+    {
+      "id": "chapter3_momo_defeated_end",
+      "text": "敗北エンディング。桃太郎の伝説はここで途絶え、村は次の世代に希望を託すことになる。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": []
+    },
+
+    {
+      "id": "chapter3_grandpa_duel",
+      "text": "第三章・老将の剣。おじいさんは鬼の大将に一騎打ちを挑み、山仕事で鍛えた足腰で金棒の懐へ潜る。",
+      "backgroundImage": "assets/momotaro/02_departure.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_grandpa_legacy"
+    },
+    {
+      "id": "chapter3_grandpa_legacy",
+      "text": "桃太郎は補給線を守り、村兵の撤退路を確保した。親子のような連携で鬼勢は包囲され、おじいさんの号令で戦線が止まる。",
+      "backgroundImage": "assets/momotaro/03_companions.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_grandpa_hero_end"
+    },
+    {
+      "id": "chapter3_grandpa_hero_end",
+      "text": "おじいさん英雄エンディング。鬼は降伏し、村では『芝刈り名人、鬼を討つ』の歌が長く語り継がれた。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": []
+    },
+
+    {
+      "id": "chapter3_village_raid",
+      "text": "第三章・分断作戦。二手同時突入は連絡を失い、鬼の主力を取り逃がした。空いた守りを突かれ、村へ逆襲の船が向かう。",
+      "backgroundImage": "assets/momotaro/03_companions.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_village_ashes"
+    },
+    {
+      "id": "chapter3_village_ashes",
+      "text": "帰還した桃太郎とおじいさんの前に、焼けた蔵と倒れた門が広がる。二人は責任を分け合い、再建のため鍬を握った。",
+      "backgroundImage": "assets/momotaro/03_companions.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_village_loss_end"
+    },
+    {
+      "id": "chapter3_village_loss_end",
+      "text": "代償エンディング。勝敗より重いものを失った二人は、村を守る新しい誓いを立てる。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": []
+    },
+
+    {
+      "id": "chapter3_sf_core",
+      "text": "第三章・中枢接続。桃太郎はAIの記憶領域へ入り、鬼がかつて飢餓対策として作られた労働機械だった事実を知る。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_sf_negotiation"
+    },
+    {
+      "id": "chapter3_sf_negotiation",
+      "text": "犬型ドローンが警戒網を開き、サル型ユニットが壊れた制御系を修復し、キジ型機が停戦信号を全艦へ送る。戦闘は静かに止まった。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_sf_peace_end"
+    },
+    {
+      "id": "chapter3_sf_peace_end",
+      "text": "SF和平エンディング。鬼ヶ島は宇宙港へ改修され、村と鬼は交易で共存する未来を選んだ。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": []
+    },
+
+    {
+      "id": "chapter3_sf_overheat",
+      "text": "第三章・過剰火力。桃太郎砲の照準は合ったが、出力が臨界を超えて装甲も制御系も焼き切った。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_sf_rift"
+    },
+    {
+      "id": "chapter3_sf_rift",
+      "text": "爆光の中で時空に裂け目が生まれ、桃太郎は仲間の手を離して吸い込まれていく。通信に残ったのは『村を頼む』の一言だけだった。",
+      "backgroundImage": "assets/momotaro/04_battle.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_sf_runaway_end"
+    },
+    {
+      "id": "chapter3_sf_runaway_end",
+      "text": "SF暴走エンディング。桃太郎は未知の時代へ漂流し、村には帰還を待つ灯だけが残った。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": []
+    },
+
+    {
+      "id": "chapter3_horror_swamp",
+      "text": "第三章・追跡。呼び声を追った先は底なしの沼で、提灯の光は水面の下から揺れていた。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_horror_mask"
+    },
+    {
+      "id": "chapter3_horror_mask",
+      "text": "霧の裂け目から現れた犬・サル・キジは鬼面をつけ、桃太郎の名を逆さに呼ぶ。逃げ道は閉じ、足元の土が冷たい手に変わる。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_horror_trap_end"
+    },
+    {
+      "id": "chapter3_horror_trap_end",
+      "text": "怪談エンディング。桃太郎は異界の門守となり、夜ごと村の鳥居で鈴が鳴るようになった。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": []
+    },
+
+    {
+      "id": "chapter3_horror_return",
+      "text": "第三章・撤退。護符に火を入れると霧が割れ、桃太郎は辛くも鳥居の外へ戻る。背後からは誰かの足音だけが続いた。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_horror_bell"
+    },
+    {
+      "id": "chapter3_horror_bell",
+      "text": "村へ戻っても夜更けになると門の鈴が三度鳴る。犬もサルもキジも無事だが、誰もその夜の記憶を語れない。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": [],
+      "nextSceneId": "chapter3_horror_survive_end"
+    },
+    {
+      "id": "chapter3_horror_survive_end",
+      "text": "生還エンディング。桃太郎は村を守り続けるが、鳥居の向こうを二度と振り返らない。",
+      "backgroundImage": "assets/momotaro/05_ending.svg",
+      "choices": []
+    }
+  ]
+}

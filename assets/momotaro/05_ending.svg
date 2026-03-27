@@ -1,0 +1,15 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd79a"/>
+      <stop offset="100%" stop-color="#fff0c8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect y="540" width="1280" height="180" fill="#92c77e"/>
+  <rect x="140" y="320" width="340" height="220" fill="#896443"/>
+  <polygon points="120,340 310,190 500,340" fill="#6d4a30"/>
+  <rect x="760" y="420" width="280" height="120" fill="#c79d52"/>
+  <circle cx="620" cy="420" r="48" fill="#f5c8aa"/>
+  <text x="60" y="90" font-size="56" fill="#4a321f" font-family="serif">宝を持って凱旋</text>
+</svg>

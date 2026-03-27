@@ -1,0 +1,920 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>桃太郎 分岐ツリー</title>
+  <style>
+    :root {
+      --bg: #0f131b;
+      --panel: #141c29;
+      --line: #2b3a52;
+      --text: #ecf2fb;
+      --muted: #99a8be;
+      --edge: #6483b4;
+      --edge-choice: #f0b958;
+      --node: #213049;
+      --node-ending: #244136;
+      --active: #ffd37a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Yu Gothic UI", "Meiryo", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #1a2537 0%, var(--bg) 52%);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 13, 20, 0.72);
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: #4f6688; }
+
+    .status {
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      min-height: 0;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      overflow: auto;
+      padding: 10px;
+      min-height: 0;
+    }
+
+    .svg-scaler {
+      transform-origin: 0 0;
+      display: inline-block;
+    }
+
+    svg {
+      display: block;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      user-select: none;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zoom-controls button {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-size: 18px;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .zoom-label {
+      min-width: 48px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .side {
+      border-left: 1px solid var(--line);
+      background: rgba(8, 12, 18, 0.66);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .side-head {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .side-body {
+      padding: 10px;
+      overflow: auto;
+      min-height: 0;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #d9e5f6;
+    }
+
+    .detail-id {
+      font-size: 12px;
+      color: #ffd891;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .detail-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #d2dceb;
+      white-space: pre-wrap;
+    }
+
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .list li {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.02);
+      word-break: break-word;
+    }
+
+    .node {
+      fill: var(--node);
+      stroke: #4f6688;
+      stroke-width: 1.2;
+      rx: 10;
+      ry: 10;
+      cursor: pointer;
+    }
+
+    .node.ending {
+      fill: var(--node-ending);
+      stroke: #59b184;
+    }
+
+    .node.active {
+      stroke: var(--active);
+      stroke-width: 2;
+    }
+
+    .node.editable { cursor: grab; }
+    .node.dragging { cursor: grabbing; }
+
+    .label-id {
+      fill: #d8e4f5;
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .label-text {
+      fill: #b3c2d8;
+      font-size: 10px;
+      pointer-events: none;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 1.6;
+      marker-end: url(#arrowAuto);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .edge.choice {
+      stroke: var(--edge-choice);
+      marker-end: url(#arrowChoice);
+    }
+
+    .edge.active {
+      stroke-width: 2.8;
+      opacity: 1;
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.auto { background: var(--edge); }
+    .dot.choice { background: var(--edge-choice); }
+    .dot.ending { background: #59b184; }
+
+    .badge {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge.on {
+      color: #ffe4a7;
+      border-color: #9f7e35;
+      background: rgba(240, 185, 88, 0.12);
+    }
+
+    @media (max-width: 1200px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+      .side {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button id="reload-btn" type="button">再読込</button>
+    <button id="fit-btn" type="button">先頭へ移動</button>
+    <button id="reset-layout-btn" type="button">レイアウト初期化</button>
+    <button id="admin-btn" type="button">管理画面へ</button>
+    <button id="edit-mode-btn" type="button">編集モード OFF</button>
+    <span id="edit-mode-badge" class="badge">drag disabled</span>
+    <div class="zoom-controls">
+      <button id="zoom-out-btn" type="button" title="縮小">−</button>
+      <span id="zoom-label" class="zoom-label">100%</span>
+      <button id="zoom-in-btn" type="button" title="拡大">+</button>
+      <button id="zoom-reset-btn" type="button" title="リセット">1:1</button>
+    </div>
+    <label>
+      ハイライト:
+      <select id="scene-select"></select>
+    </label>
+    <div class="legend">
+      <span><i class="dot auto"></i> 自動遷移</span>
+      <span><i class="dot choice"></i> 選択遷移</span>
+      <span><i class="dot ending"></i> エンディング</span>
+    </div>
+    <span id="status" class="status">読み込み待機</span>
+  </div>
+
+  <div class="main">
+    <div id="canvas-wrap" class="canvas-wrap">
+      <div id="svg-scaler" class="svg-scaler">
+        <svg id="graph" width="1600" height="900" viewBox="0 0 1600 900" aria-label="分岐ツリー"></svg>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="side-head">ノード詳細（クリックで表示）</div>
+      <div class="side-body">
+        <section class="card">
+          <h3>基本情報</h3>
+          <div id="detail-id" class="detail-id">未選択</div>
+          <p id="detail-text" class="detail-text">左のツリーでノードをクリックしてください。</p>
+        </section>
+
+        <section class="card">
+          <h3>選択肢</h3>
+          <ul id="detail-choices" class="list"></ul>
+        </section>
+
+        <section class="card">
+          <h3>流入</h3>
+          <ul id="detail-incoming" class="list"></ul>
+        </section>
+
+        <section class="card">
+          <h3>流出</h3>
+          <ul id="detail-outgoing" class="list"></ul>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const POSITION_STORAGE_KEY = "momotaro_tree_layout_v1";
+
+    const ui = {
+      graph: document.getElementById("graph"),
+      svgScaler: document.getElementById("svg-scaler"),
+      status: document.getElementById("status"),
+      reloadBtn: document.getElementById("reload-btn"),
+      fitBtn: document.getElementById("fit-btn"),
+      resetLayoutBtn: document.getElementById("reset-layout-btn"),
+      adminBtn: document.getElementById("admin-btn"),
+      editModeBtn: document.getElementById("edit-mode-btn"),
+      editModeBadge: document.getElementById("edit-mode-badge"),
+      zoomInBtn: document.getElementById("zoom-in-btn"),
+      zoomOutBtn: document.getElementById("zoom-out-btn"),
+      zoomResetBtn: document.getElementById("zoom-reset-btn"),
+      zoomLabel: document.getElementById("zoom-label"),
+      sceneSelect: document.getElementById("scene-select"),
+      canvasWrap: document.getElementById("canvas-wrap"),
+      detailId: document.getElementById("detail-id"),
+      detailText: document.getElementById("detail-text"),
+      detailChoices: document.getElementById("detail-choices"),
+      detailIncoming: document.getElementById("detail-incoming"),
+      detailOutgoing: document.getElementById("detail-outgoing")
+    };
+
+    let scenario = null;
+    let nodes = [];
+    let edges = [];
+    let selectedSceneId = "";
+    let editMode = false;
+
+    const nodeById = new Map();
+    const sceneById = new Map();
+    const edgeElements = [];
+
+    const ZOOM_MIN = 0.25;
+    const ZOOM_MAX = 3.0;
+    const ZOOM_STEP = 0.15;
+    let zoomLevel = 1.0;
+
+    let drag = {
+      active: false,
+      nodeId: "",
+      pointerId: null,
+      dx: 0,
+      dy: 0,
+      moved: false
+    };
+
+    function setStatus(text) {
+      ui.status.textContent = text;
+    }
+
+    function shortText(text, max = 22) {
+      const t = String(text || "").replace(/\s+/g, " ").trim();
+      return t.length > max ? `${t.slice(0, max)}...` : t;
+    }
+
+    function chapterOf(sceneId) {
+      const m = /^chapter(\d+)/.exec(sceneId || "");
+      return m ? Number(m[1]) : 99;
+    }
+
+    function normalizeScenario(data) {
+      if (!data || !Array.isArray(data.scenes)) return { initialSceneId: "", scenes: [] };
+      return {
+        initialSceneId: String(data.initialSceneId || ""),
+        scenes: data.scenes.map((scene) => ({
+          id: String(scene.id || ""),
+          text: String(scene.text || ""),
+          nextSceneId: scene.nextSceneId ? String(scene.nextSceneId) : "",
+          choices: Array.isArray(scene.choices)
+            ? scene.choices.map((choice) => ({
+                id: String(choice.id || ""),
+                label: String(choice.label || ""),
+                nextSceneId: choice.nextSceneId ? String(choice.nextSceneId) : ""
+              }))
+            : []
+        }))
+      };
+    }
+
+    function loadSavedPositions() {
+      try {
+        const raw = localStorage.getItem(POSITION_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return {};
+        return parsed;
+      } catch {
+        return {};
+      }
+    }
+
+    function savePositions() {
+      const payload = {};
+      nodes.forEach((node) => {
+        payload[node.id] = { x: node.x, y: node.y };
+      });
+      try {
+        localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // ignore
+      }
+    }
+
+    async function loadScenario() {
+      setStatus("scenarios/momotaro_linear.json を読み込み中...");
+      const res = await fetch("./scenarios/momotaro_linear.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const raw = await res.text();
+      scenario = normalizeScenario(JSON.parse(raw.replace(/^\uFEFF/, "")));
+    }
+
+    function buildGraphData() {
+      nodeById.clear();
+      sceneById.clear();
+      scenario.scenes.forEach((scene) => sceneById.set(scene.id, scene));
+
+      const ordered = [...scenario.scenes].sort((a, b) => {
+        const c = chapterOf(a.id) - chapterOf(b.id);
+        if (c !== 0) return c;
+        return scenario.scenes.findIndex((s) => s.id === a.id) - scenario.scenes.findIndex((s) => s.id === b.id);
+      });
+
+      const chapterGroups = new Map();
+      ordered.forEach((scene) => {
+        const chapter = chapterOf(scene.id);
+        if (!chapterGroups.has(chapter)) chapterGroups.set(chapter, []);
+        chapterGroups.get(chapter).push(scene);
+      });
+
+      const chapterKeys = [...chapterGroups.keys()].sort((a, b) => a - b);
+      const chapterX = new Map();
+      chapterKeys.forEach((chapter, i) => chapterX.set(chapter, 80 + i * 320));
+
+      const saved = loadSavedPositions();
+      nodes = ordered.map((scene, index) => {
+        const chapter = chapterOf(scene.id);
+        const defaultX = chapterX.get(chapter) ?? 80;
+        const defaultY = 80 + index * 90;
+        const savedPos = saved[scene.id];
+        const x = Number.isFinite(savedPos?.x) ? savedPos.x : defaultX;
+        const y = Number.isFinite(savedPos?.y) ? savedPos.y : defaultY;
+        const isEnding = !scene.nextSceneId && scene.choices.length === 0;
+        const node = {
+          id: scene.id,
+          text: scene.text,
+          x,
+          y,
+          w: 270,
+          h: 62,
+          isEnding,
+          els: null
+        };
+        nodeById.set(node.id, node);
+        return node;
+      });
+
+      const nodeIdSet = new Set(nodes.map((n) => n.id));
+
+      edges = [];
+      scenario.scenes.forEach((scene) => {
+        if (scene.nextSceneId && nodeIdSet.has(scene.nextSceneId)) {
+          edges.push({ from: scene.id, to: scene.nextSceneId, type: "auto", label: "next", el: null });
+        }
+        scene.choices.forEach((choice) => {
+          if (choice.nextSceneId && nodeIdSet.has(choice.nextSceneId)) {
+            edges.push({ from: scene.id, to: choice.nextSceneId, type: "choice", label: `${choice.id}`, el: null });
+          }
+        });
+      });
+
+      resizeGraphCanvas();
+    }
+
+    function resizeGraphCanvas() {
+      const width = Math.max(...nodes.map((n) => n.x + n.w + 120), 1200);
+      const height = Math.max(...nodes.map((n) => n.y + n.h + 80), 900);
+      ui.graph.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      ui.graph.setAttribute("width", String(width));
+      ui.graph.setAttribute("height", String(height));
+    }
+
+    function clearSvg() {
+      while (ui.graph.firstChild) {
+        ui.graph.removeChild(ui.graph.firstChild);
+      }
+    }
+
+    function createDefs() {
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+
+      const mk = (id, color) => {
+        const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+        marker.setAttribute("id", id);
+        marker.setAttribute("markerWidth", "10");
+        marker.setAttribute("markerHeight", "8");
+        marker.setAttribute("refX", "9");
+        marker.setAttribute("refY", "4");
+        marker.setAttribute("orient", "auto");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M0,0 L10,4 L0,8 z");
+        path.setAttribute("fill", color);
+        marker.appendChild(path);
+        defs.appendChild(marker);
+      };
+
+      mk("arrowAuto", "#6483b4");
+      mk("arrowChoice", "#f0b958");
+      ui.graph.appendChild(defs);
+    }
+
+    function edgePathD(edge) {
+      const from = nodeById.get(edge.from);
+      const to = nodeById.get(edge.to);
+      if (!from || !to) return "";
+
+      const x1 = from.x + from.w;
+      const y1 = from.y + from.h / 2;
+      const x2 = to.x;
+      const y2 = to.y + to.h / 2;
+      const curve = Math.max(40, Math.abs(x2 - x1) * 0.35);
+      return `M ${x1} ${y1} C ${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`;
+    }
+
+    function applyNodePosition(node) {
+      if (!node.els) return;
+      node.els.rect.setAttribute("x", String(node.x));
+      node.els.rect.setAttribute("y", String(node.y));
+      node.els.idText.setAttribute("x", String(node.x + 10));
+      node.els.idText.setAttribute("y", String(node.y + 22));
+      node.els.txt.setAttribute("x", String(node.x + 10));
+      node.els.txt.setAttribute("y", String(node.y + 42));
+    }
+
+    function updateEdgePositions() {
+      edges.forEach((edge) => {
+        if (!edge.el) return;
+        edge.el.setAttribute("d", edgePathD(edge));
+      });
+    }
+
+    function drawGraph() {
+      edgeElements.length = 0;
+      clearSvg();
+      createDefs();
+      buildGraphData();
+
+      edges.forEach((edge) => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", edgePathD(edge));
+        path.setAttribute("class", `edge${edge.type === "choice" ? " choice" : ""}`);
+        path.dataset.from = edge.from;
+        path.dataset.to = edge.to;
+        path.dataset.type = edge.type;
+        ui.graph.appendChild(path);
+        edge.el = path;
+        edgeElements.push(path);
+      });
+
+      nodes.forEach((node) => {
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.dataset.sceneId = node.id;
+
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", String(node.x));
+        rect.setAttribute("y", String(node.y));
+        rect.setAttribute("width", String(node.w));
+        rect.setAttribute("height", String(node.h));
+        rect.setAttribute("class", `node${node.isEnding ? " ending" : ""}${editMode ? " editable" : ""}`);
+        rect.dataset.sceneId = node.id;
+
+        const idText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        idText.setAttribute("x", String(node.x + 10));
+        idText.setAttribute("y", String(node.y + 22));
+        idText.setAttribute("class", "label-id");
+        idText.textContent = node.id;
+
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", String(node.x + 10));
+        txt.setAttribute("y", String(node.y + 42));
+        txt.setAttribute("class", "label-text");
+        txt.textContent = shortText(node.text);
+
+        group.appendChild(rect);
+        group.appendChild(idText);
+        group.appendChild(txt);
+        ui.graph.appendChild(group);
+
+        node.els = { group, rect, idText, txt };
+      });
+
+      renderSelectOptions();
+      applyHighlight(selectedSceneId || scenario.initialSceneId);
+      renderDetails(selectedSceneId || scenario.initialSceneId || "");
+      updateEditModeUI();
+      setStatus(`シーン ${nodes.length} / 遷移 ${edges.length}`);
+    }
+
+    function renderSelectOptions() {
+      ui.sceneSelect.innerHTML = "";
+      const opt0 = document.createElement("option");
+      opt0.value = "";
+      opt0.textContent = "(なし)";
+      ui.sceneSelect.appendChild(opt0);
+
+      scenario.scenes.forEach((scene) => {
+        const opt = document.createElement("option");
+        opt.value = scene.id;
+        opt.textContent = scene.id;
+        ui.sceneSelect.appendChild(opt);
+      });
+
+      ui.sceneSelect.value = selectedSceneId || "";
+    }
+
+    function applyHighlight(sceneId) {
+      selectedSceneId = sceneId || "";
+      ui.sceneSelect.value = selectedSceneId;
+
+      nodes.forEach((node) => {
+        if (!node.els) return;
+        if (node.id === selectedSceneId) {
+          node.els.rect.classList.add("active");
+        } else {
+          node.els.rect.classList.remove("active");
+        }
+      });
+
+      edgeElements.forEach((edge) => {
+        if (!selectedSceneId) {
+          edge.classList.remove("active");
+          return;
+        }
+        const from = edge.dataset.from;
+        const to = edge.dataset.to;
+        if (from === selectedSceneId || to === selectedSceneId) {
+          edge.classList.add("active");
+        } else {
+          edge.classList.remove("active");
+        }
+      });
+    }
+
+    function renderList(element, items, emptyText) {
+      element.innerHTML = "";
+      if (items.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = emptyText;
+        element.appendChild(li);
+        return;
+      }
+
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        element.appendChild(li);
+      });
+    }
+
+    function renderDetails(sceneId) {
+      const scene = sceneById.get(sceneId);
+      if (!scene) {
+        ui.detailId.textContent = "未選択";
+        ui.detailText.textContent = "左のツリーでノードをクリックしてください。";
+        renderList(ui.detailChoices, [], "選択肢なし");
+        renderList(ui.detailIncoming, [], "流入なし");
+        renderList(ui.detailOutgoing, [], "流出なし");
+        return;
+      }
+
+      ui.detailId.textContent = `${scene.id}`;
+      ui.detailText.textContent = scene.text || "(本文なし)";
+
+      const choices = (scene.choices || []).map((choice) => {
+        const to = choice.nextSceneId ? ` -> ${choice.nextSceneId}` : "";
+        return `${choice.id}: ${choice.label}${to}`;
+      });
+
+      const incoming = edges
+        .filter((edge) => edge.to === scene.id)
+        .map((edge) => `${edge.from} (${edge.type === "choice" ? "choice" : "auto"}: ${edge.label})`);
+
+      const outgoing = edges
+        .filter((edge) => edge.from === scene.id)
+        .map((edge) => `${edge.from} -> ${edge.to} (${edge.type === "choice" ? edge.label : "next"})`);
+
+      renderList(ui.detailChoices, choices, "選択肢なし");
+      renderList(ui.detailIncoming, incoming, "流入なし");
+      renderList(ui.detailOutgoing, outgoing, "流出なし（エンディング候補）");
+    }
+
+    function setEditMode(on) {
+      editMode = on;
+      updateEditModeUI();
+      nodes.forEach((node) => {
+        if (!node.els) return;
+        if (editMode) {
+          node.els.rect.classList.add("editable");
+        } else {
+          node.els.rect.classList.remove("editable");
+          node.els.rect.classList.remove("dragging");
+        }
+      });
+    }
+
+    function updateEditModeUI() {
+      ui.editModeBtn.textContent = `編集モード ${editMode ? "ON" : "OFF"}`;
+      ui.editModeBadge.textContent = editMode ? "drag enabled" : "drag disabled";
+      ui.editModeBadge.className = `badge${editMode ? " on" : ""}`;
+    }
+
+    function svgPointFromEvent(event) {
+      const pt = ui.graph.createSVGPoint();
+      pt.x = event.clientX;
+      pt.y = event.clientY;
+      const ctm = ui.graph.getScreenCTM();
+      if (!ctm) return { x: 0, y: 0 };
+      const p = pt.matrixTransform(ctm.inverse());
+      return { x: p.x, y: p.y };
+    }
+
+    function startDrag(nodeId, event) {
+      if (!editMode) return;
+      const node = nodeById.get(nodeId);
+      if (!node || !node.els) return;
+
+      const p = svgPointFromEvent(event);
+      drag.active = true;
+      drag.nodeId = nodeId;
+      drag.pointerId = event.pointerId;
+      drag.dx = p.x - node.x;
+      drag.dy = p.y - node.y;
+      drag.moved = false;
+
+      node.els.rect.classList.add("dragging");
+      ui.graph.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    }
+
+    function moveDrag(event) {
+      if (!drag.active) return;
+      if (event.pointerId !== drag.pointerId) return;
+
+      const node = nodeById.get(drag.nodeId);
+      if (!node) return;
+
+      const p = svgPointFromEvent(event);
+      const nextX = Math.max(20, p.x - drag.dx);
+      const nextY = Math.max(20, p.y - drag.dy);
+
+      if (Math.abs(nextX - node.x) > 0.1 || Math.abs(nextY - node.y) > 0.1) {
+        drag.moved = true;
+      }
+
+      node.x = nextX;
+      node.y = nextY;
+      applyNodePosition(node);
+      updateEdgePositions();
+      resizeGraphCanvas();
+      setStatus(`編集中: ${node.id} (${Math.round(node.x)}, ${Math.round(node.y)})`);
+    }
+
+    function endDrag(event) {
+      if (!drag.active) return;
+      if (event.pointerId !== drag.pointerId) return;
+
+      const node = nodeById.get(drag.nodeId);
+      if (node?.els) {
+        node.els.rect.classList.remove("dragging");
+      }
+
+      ui.graph.releasePointerCapture(event.pointerId);
+
+      if (drag.moved) {
+        savePositions();
+        setStatus(`保存済み: ${drag.nodeId} の位置を更新`);
+      }
+
+      drag.active = false;
+      drag.nodeId = "";
+      drag.pointerId = null;
+      drag.moved = false;
+    }
+
+    function resetLayout() {
+      localStorage.removeItem(POSITION_STORAGE_KEY);
+      setStatus("レイアウト保存を削除しました。再描画します。");
+      drawGraph();
+    }
+
+    async function reload() {
+      try {
+        await loadScenario();
+        drawGraph();
+      } catch (err) {
+        setStatus(`読込エラー: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    ui.reloadBtn.addEventListener("click", reload);
+    ui.fitBtn.addEventListener("click", () => {
+      ui.canvasWrap.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    });
+    ui.resetLayoutBtn.addEventListener("click", resetLayout);
+    ui.adminBtn.addEventListener("click", () => {
+      location.href = "./scenario_admin.html";
+    });
+    ui.editModeBtn.addEventListener("click", () => {
+      setEditMode(!editMode);
+    });
+    ui.sceneSelect.addEventListener("change", () => {
+      const id = ui.sceneSelect.value;
+      applyHighlight(id);
+      renderDetails(id);
+    });
+
+    ui.graph.addEventListener("pointerdown", (event) => {
+      const target = event.target;
+      if (!(target instanceof SVGElement)) return;
+      const id = target.dataset.sceneId;
+      if (!id) return;
+      startDrag(id, event);
+    });
+
+    ui.graph.addEventListener("pointermove", moveDrag);
+    ui.graph.addEventListener("pointerup", endDrag);
+    ui.graph.addEventListener("pointercancel", endDrag);
+
+    ui.graph.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof SVGElement)) return;
+      const id = target.dataset.sceneId;
+      if (!id) return;
+      applyHighlight(id);
+      renderDetails(id);
+    });
+
+    function applyZoom(newLevel, centerX, centerY) {
+      const oldLevel = zoomLevel;
+      zoomLevel = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, newLevel));
+      ui.svgScaler.style.transform = `scale(${zoomLevel})`;
+      ui.zoomLabel.textContent = `${Math.round(zoomLevel * 100)}%`;
+
+      if (centerX != null && centerY != null) {
+        const wrap = ui.canvasWrap;
+        const ratio = zoomLevel / oldLevel;
+        const newScrollLeft = (wrap.scrollLeft + centerX) * ratio - centerX;
+        const newScrollTop = (wrap.scrollTop + centerY) * ratio - centerY;
+        wrap.scrollLeft = newScrollLeft;
+        wrap.scrollTop = newScrollTop;
+      }
+    }
+
+    ui.zoomInBtn.addEventListener("click", () => {
+      applyZoom(zoomLevel + ZOOM_STEP);
+    });
+    ui.zoomOutBtn.addEventListener("click", () => {
+      applyZoom(zoomLevel - ZOOM_STEP);
+    });
+    ui.zoomResetBtn.addEventListener("click", () => {
+      applyZoom(1.0);
+    });
+
+    ui.canvasWrap.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      const rect = ui.canvasWrap.getBoundingClientRect();
+      const centerX = event.clientX - rect.left;
+      const centerY = event.clientY - rect.top;
+      const delta = event.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP;
+      applyZoom(zoomLevel + delta, centerX, centerY);
+    }, { passive: false });
+
+    reload();
+  </script>
+</body>
+</html>

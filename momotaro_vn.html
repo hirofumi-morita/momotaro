@@ -1,0 +1,606 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>桃太郎 Visual Novel</title>
+  <style>
+    :root {
+      --ink: #f7f3ea;
+      --panel: rgba(14, 18, 25, 0.62);
+      --accent: #f4b942;
+      --frame: rgba(255, 255, 255, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      color: var(--ink);
+      background: #0f131b;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+
+    .screen {
+      position: relative;
+      width: min(100%, 430px);
+      aspect-ratio: 9 / 16;
+      max-height: 94vh;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--frame);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transition: background-image 320ms ease;
+      isolation: isolate;
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.18) 46%, rgba(0, 0, 0, 0.12) 100%);
+      z-index: -1;
+    }
+
+    .header {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .story {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 20px;
+      background: var(--panel);
+      border: 1px solid var(--frame);
+      border-radius: 12px;
+      padding: 18px;
+      backdrop-filter: blur(4px);
+    }
+
+    #text {
+      margin: 0 0 14px;
+      line-height: 1.9;
+      font-size: clamp(16px, 2vw, 21px);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      min-height: 6.5em;
+    }
+
+    .choice-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .choice-btn {
+      border: 1px solid var(--frame);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 120ms ease, background-color 120ms ease;
+    }
+
+    .choice-btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.2); }
+    .choice-btn:active { transform: translateY(0); }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #hint {
+      font-size: 13px;
+      opacity: 0.84;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffcc66, var(--accent));
+      color: #2a1b00;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .sub-btn {
+      border: 1px solid var(--frame);
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+
+    .sub-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    button:active { transform: translateY(0); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .overlay.open { display: flex; }
+
+    .ending-panel {
+      width: min(100%, 430px);
+      max-height: 85vh;
+      overflow: auto;
+      border: 1px solid var(--frame);
+      border-radius: 14px;
+      background: rgba(9, 13, 20, 0.94);
+      padding: 14px;
+    }
+
+    .ending-title {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .ending-count {
+      margin: 0 0 12px;
+      opacity: 0.85;
+      font-size: 13px;
+    }
+
+    .ending-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .ending-item {
+      border: 1px solid var(--frame);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .ending-item.locked { opacity: 0.55; }
+
+    .panel-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 680px) {
+      .screen { width: min(100%, 430px); max-height: 96vh; }
+      .story { left: 12px; right: 12px; bottom: 12px; padding: 14px; }
+      .actions { flex-direction: column; align-items: stretch; }
+      button { width: 100%; }
+      #hint { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main id="screen" class="screen" aria-live="polite">
+    <header class="header">
+      <div id="scene-id">scene: -</div>
+      <div class="header-right">
+        <div id="progress">第1章</div>
+        <button id="open-endings-btn" class="sub-btn" type="button">END 0/0</button>
+        <a class="sub-btn" href="./scenario_admin.html" target="_blank" rel="noopener">管理</a>
+      </div>
+    </header>
+
+    <section class="story">
+      <p id="text">読み込み中...</p>
+      <div id="choices" class="choice-list"></div>
+      <div class="actions">
+        <div id="hint">選択肢を選んでください</div>
+        <button id="next-btn" type="button">次へ進む</button>
+      </div>
+    </section>
+  </main>
+
+  <section id="ending-overlay" class="overlay" aria-hidden="true">
+    <div class="ending-panel" role="dialog" aria-label="エンディング一覧">
+      <h2 class="ending-title">エンディング一覧</h2>
+      <p id="ending-count" class="ending-count">0 / 0 到達</p>
+      <ul id="ending-list" class="ending-list"></ul>
+      <div class="panel-actions">
+        <button id="reset-endings-btn" class="sub-btn" type="button">到達記録をリセット</button>
+        <button id="close-endings-btn" class="sub-btn" type="button">閉じる</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const ENDING_STORAGE_KEY = "momotaro_reached_endings_v1";
+
+    const fallbackScenario = {
+      initialSceneId: "chapter1_start",
+      scenes: [
+        {
+          id: "chapter1_start",
+          text: "第一章。桃太郎は鬼ヶ島へ向かう前に進路を選ぶ。",
+          backgroundImage: "assets/momotaro/momotaro_01.png",
+          choices: [
+            { id: "route_classic", label: "王道ルート", nextSceneId: "chapter2_classic" },
+            { id: "route_sf", label: "SFルート", nextSceneId: "chapter2_sf" }
+          ]
+        },
+        {
+          id: "chapter2_classic",
+          text: "第二章。桃太郎は仲間と連携して鬼ヶ島へ乗り込む。",
+          backgroundImage: "assets/momotaro/03_companions.svg",
+          choices: [
+            { id: "classic_win", label: "正面から戦う", nextSceneId: "chapter3_good_end" },
+            { id: "classic_lose", label: "奇襲する", nextSceneId: "chapter3_bad_end" }
+          ]
+        },
+        {
+          id: "chapter2_sf",
+          text: "第二章。鬼ヶ島は宇宙要塞だった。未来装備で対抗する。",
+          backgroundImage: "assets/momotaro/04_battle.svg",
+          choices: [
+            { id: "sf_hack", label: "ハッキングする", nextSceneId: "chapter3_good_end" },
+            { id: "sf_blast", label: "砲撃する", nextSceneId: "chapter3_bad_end" }
+          ]
+        },
+        {
+          id: "chapter3_good_end",
+          text: "第三章。激戦の末に勝利。村に平和が戻った。",
+          backgroundImage: "assets/momotaro/05_ending.svg",
+          choices: []
+        },
+        {
+          id: "chapter3_bad_end",
+          text: "第三章。作戦は裏目に出て桃太郎は敗北した。",
+          backgroundImage: "assets/momotaro/04_battle.svg",
+          choices: []
+        }
+      ]
+    };
+
+    const ui = {
+      screen: document.getElementById("screen"),
+      sceneId: document.getElementById("scene-id"),
+      progress: document.getElementById("progress"),
+      text: document.getElementById("text"),
+      choices: document.getElementById("choices"),
+      nextBtn: document.getElementById("next-btn"),
+      hint: document.getElementById("hint"),
+      openEndingsBtn: document.getElementById("open-endings-btn"),
+      overlay: document.getElementById("ending-overlay"),
+      endingCount: document.getElementById("ending-count"),
+      endingList: document.getElementById("ending-list"),
+      closeEndingsBtn: document.getElementById("close-endings-btn"),
+      resetEndingsBtn: document.getElementById("reset-endings-btn")
+    };
+
+    let scenario = fallbackScenario;
+    let sceneMap = new Map();
+    let currentSceneId = fallbackScenario.initialSceneId;
+    let ended = false;
+    let endingScenes = [];
+    let reachedEndings = new Set();
+
+    function normalizeScenario(data) {
+      if (!data || !Array.isArray(data.scenes) || typeof data.initialSceneId !== "string") {
+        return fallbackScenario;
+      }
+      return data;
+    }
+
+    async function loadScenario() {
+      try {
+        const response = await fetch("./scenarios/momotaro_linear.json", { cache: "no-store" });
+        if (!response.ok) return fallbackScenario;
+        const raw = await response.text();
+        return normalizeScenario(JSON.parse(raw.replace(/^\uFEFF/, "")));
+      } catch {
+        return fallbackScenario;
+      }
+    }
+
+    function loadReachedEndings() {
+      try {
+        const raw = localStorage.getItem(ENDING_STORAGE_KEY);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return new Set();
+        return new Set(parsed.filter((v) => typeof v === "string"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveReachedEndings() {
+      try {
+        localStorage.setItem(ENDING_STORAGE_KEY, JSON.stringify([...reachedEndings]));
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    function setupSceneIndex() {
+      sceneMap = new Map(scenario.scenes.map((scene) => [scene.id, scene]));
+      currentSceneId = scenario.initialSceneId;
+      endingScenes = scenario.scenes.filter((scene) => getChoices(scene).length === 0 && !scene.nextSceneId);
+      reachedEndings = loadReachedEndings();
+      ended = false;
+      renderEndingPanel();
+      render();
+    }
+
+    function applyBackground(path) {
+      if (!path) {
+        ui.screen.style.backgroundImage = "linear-gradient(135deg, #1f2a3f, #121722)";
+        return;
+      }
+      ui.screen.style.backgroundImage = `url("${path}")`;
+    }
+
+    function getCurrentScene() {
+      return sceneMap.get(currentSceneId);
+    }
+
+    function getChoices(scene) {
+      return Array.isArray(scene?.choices) ? scene.choices : [];
+    }
+
+    function chapterNumberFromSceneId(sceneId) {
+      const match = /^chapter(\d+)/.exec(sceneId || "");
+      return match ? Number(match[1]) : 1;
+    }
+
+    function isEndingScene(scene) {
+      return !!scene && getChoices(scene).length === 0 && !scene.nextSceneId;
+    }
+
+    function markEndingReached(scene) {
+      if (!isEndingScene(scene)) return;
+      reachedEndings.add(scene.id);
+      saveReachedEndings();
+      renderEndingPanel();
+    }
+
+    function renderChoices(scene) {
+      ui.choices.innerHTML = "";
+      const choices = getChoices(scene);
+
+      choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.dataset.choiceId = choice.id;
+        btn.textContent = `${idx + 1}. ${choice.label}`;
+        ui.choices.appendChild(btn);
+      });
+
+      return choices.length;
+    }
+
+    function renderEndingPanel() {
+      const total = endingScenes.length;
+      const reached = endingScenes.filter((scene) => reachedEndings.has(scene.id)).length;
+      ui.openEndingsBtn.textContent = `END ${reached}/${total}`;
+      ui.endingCount.textContent = `${reached} / ${total} 到達`;
+
+      ui.endingList.innerHTML = "";
+      endingScenes.forEach((scene, idx) => {
+        const li = document.createElement("li");
+        const unlocked = reachedEndings.has(scene.id);
+        li.className = `ending-item${unlocked ? "" : " locked"}`;
+        li.textContent = unlocked
+          ? `${idx + 1}. ${scene.text}`
+          : `${idx + 1}. ??????（未到達）`;
+        ui.endingList.appendChild(li);
+      });
+    }
+
+    function openEndingPanel() {
+      renderEndingPanel();
+      ui.overlay.classList.add("open");
+      ui.overlay.setAttribute("aria-hidden", "false");
+    }
+
+    function closeEndingPanel() {
+      ui.overlay.classList.remove("open");
+      ui.overlay.setAttribute("aria-hidden", "true");
+    }
+
+    function render() {
+      const scene = getCurrentScene();
+      if (!scene) return;
+
+      applyBackground(scene.backgroundImage);
+      ui.text.textContent = scene.text;
+      ui.sceneId.textContent = `scene: ${scene.id}`;
+      ui.progress.textContent = `第${chapterNumberFromSceneId(scene.id)}章`;
+
+      const choiceCount = renderChoices(scene);
+
+      if (!ended && choiceCount === 0 && !scene.nextSceneId) {
+        ended = true;
+        markEndingReached(scene);
+      }
+
+      if (ended) {
+        ui.nextBtn.style.display = "inline-block";
+        ui.nextBtn.textContent = "最初から読む";
+        ui.hint.textContent = "物語は完結しました。ボタンで最初から再生します。";
+        return;
+      }
+
+      if (choiceCount > 0) {
+        ui.nextBtn.style.display = "none";
+        ui.hint.textContent = "選択肢を選んで物語を分岐させてください（数字キー 1-9 でも選択可）。";
+      } else {
+        ui.nextBtn.style.display = "inline-block";
+        ui.nextBtn.textContent = "次へ進む";
+        ui.hint.textContent = "クリック / Enter / Space で次へ";
+      }
+    }
+
+    function restart() {
+      currentSceneId = scenario.initialSceneId;
+      ended = false;
+      render();
+    }
+
+    function advance() {
+      if (ui.overlay.classList.contains("open")) return;
+
+      if (ended) {
+        restart();
+        return;
+      }
+
+      const scene = getCurrentScene();
+      if (!scene) return;
+      if (getChoices(scene).length > 0) return;
+
+      if (scene.nextSceneId) {
+        currentSceneId = scene.nextSceneId;
+        render();
+        return;
+      }
+
+      ended = true;
+      markEndingReached(scene);
+      render();
+    }
+
+    function selectChoice(choiceId) {
+      if (ended) return;
+
+      const scene = getCurrentScene();
+      if (!scene) return;
+
+      const choice = getChoices(scene).find((item) => item.id === choiceId);
+      if (!choice) return;
+
+      if (choice.nextSceneId) {
+        currentSceneId = choice.nextSceneId;
+        render();
+        return;
+      }
+
+      ended = true;
+      markEndingReached(scene);
+      render();
+    }
+
+    ui.nextBtn.addEventListener("click", advance);
+
+    ui.choices.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement)) return;
+      const choiceId = target.dataset.choiceId;
+      if (!choiceId) return;
+      selectChoice(choiceId);
+    });
+
+    ui.openEndingsBtn.addEventListener("click", openEndingPanel);
+    ui.closeEndingsBtn.addEventListener("click", closeEndingPanel);
+
+    ui.resetEndingsBtn.addEventListener("click", () => {
+      reachedEndings = new Set();
+      saveReachedEndings();
+      renderEndingPanel();
+    });
+
+    ui.overlay.addEventListener("click", (event) => {
+      if (event.target === ui.overlay) {
+        closeEndingPanel();
+      }
+    });
+
+    ui.screen.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target instanceof HTMLButtonElement) return;
+      advance();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeEndingPanel();
+        return;
+      }
+
+      if (ui.overlay.classList.contains("open")) return;
+
+      const scene = getCurrentScene();
+      if (!scene) return;
+
+      const choices = getChoices(scene);
+      if (choices.length > 0) {
+        if (/^[1-9]$/.test(event.key)) {
+          event.preventDefault();
+          const idx = Number(event.key) - 1;
+          if (choices[idx]) {
+            selectChoice(choices[idx].id);
+          }
+        }
+        return;
+      }
+
+      if (event.code === "Enter" || event.code === "Space") {
+        event.preventDefault();
+        advance();
+      }
+    });
+
+    loadScenario().then((loaded) => {
+      scenario = loaded;
+      setupSceneIndex();
+    });
+  </script>
+</body>
+</html>
+
+

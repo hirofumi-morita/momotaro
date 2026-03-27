@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#303659"/>
+      <stop offset="100%" stop-color="#1a1f38"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect y="540" width="1280" height="180" fill="#3a424f"/>
+  <polygon points="880,520 1080,240 1240,520" fill="#5b2f3a"/>
+  <rect x="940" y="360" width="80" height="160" fill="#3a1e27"/>
+  <rect x="280" y="380" width="80" height="160" fill="#3f6aa1"/>
+  <circle cx="320" cy="350" r="32" fill="#ffd3b5"/>
+  <circle cx="980" cy="330" r="36" fill="#d67a7a"/>
+  <text x="60" y="90" font-size="56" fill="#f0e8dd" font-family="serif">鬼ヶ島の戦い</text>
+</svg>

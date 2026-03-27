@@ -1,0 +1,10 @@
+﻿{
+  "name": "text-adv-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "node scripts_demo.ts",
+    "demo:momotaro": "node scripts_momotaro_demo.ts"
+  }
+}
