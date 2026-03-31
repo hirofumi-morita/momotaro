@@ -146,6 +146,29 @@
       color: #d9e5f6;
     }
 
+    .btn-export {
+      background: linear-gradient(135deg, #ffcc66, #f4b942);
+      color: #2a1b00;
+      border-color: #e0a129;
+      font-weight: 700;
+      transition: transform 100ms ease, filter 100ms ease, box-shadow 100ms ease;
+      box-shadow: 0 2px 6px rgba(244, 185, 66, 0.25);
+    }
+
+    .btn-export:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 4px 12px rgba(244, 185, 66, 0.35);
+      border-color: #f4b942;
+    }
+
+    .btn-export:active {
+      transform: translateY(1px) scale(0.97);
+      filter: brightness(0.92);
+      box-shadow: 0 1px 2px rgba(244, 185, 66, 0.15);
+      transition: transform 40ms ease, filter 40ms ease, box-shadow 40ms ease;
+    }
+
     .detail-bg-img {
       width: 100%;
       border-radius: 8px;
@@ -302,7 +325,7 @@
     <button id="reload-btn" type="button">再読込</button>
     <button id="fit-btn" type="button">先頭へ移動</button>
     <button id="reset-layout-btn" type="button">レイアウト初期化</button>
-    <button id="save-btn" type="button">シナリオ保存</button>
+    <button id="save-btn" type="button" class="btn-export">シナリオ保存</button>
     <button id="export-btn" type="button">JSON書出</button>
     <button id="clear-save-btn" type="button">保存データ削除</button>
     <button id="admin-btn" type="button">管理画面へ</button>
