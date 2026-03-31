@@ -259,6 +259,7 @@
 
   <script>
     const ENDING_STORAGE_KEY = "momotaro_reached_endings_v1";
+    const SCENARIO_STORAGE_KEY = "momotaro_scenario_v1";
 
     const fallbackScenario = {
       initialSceneId: "chapter1_start",
@@ -335,7 +336,20 @@
       return data;
     }
 
+    function loadScenarioFromStorage() {
+      try {
+        const raw = localStorage.getItem(SCENARIO_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return normalizeScenario(parsed);
+      } catch {
+        return null;
+      }
+    }
+
     async function loadScenario() {
+      const stored = loadScenarioFromStorage();
+      if (stored) return stored;
       try {
         const response = await fetch("./scenarios/momotaro_linear.json", { cache: "no-store" });
         if (!response.ok) return fallbackScenario;

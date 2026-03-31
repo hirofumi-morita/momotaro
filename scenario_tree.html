@@ -302,7 +302,9 @@
     <button id="reload-btn" type="button">再読込</button>
     <button id="fit-btn" type="button">先頭へ移動</button>
     <button id="reset-layout-btn" type="button">レイアウト初期化</button>
+    <button id="save-btn" type="button">シナリオ保存</button>
     <button id="export-btn" type="button">JSON書出</button>
+    <button id="clear-save-btn" type="button">保存データ削除</button>
     <button id="admin-btn" type="button">管理画面へ</button>
     <button id="edit-mode-btn" type="button">編集モード OFF</button>
     <span id="edit-mode-badge" class="badge">drag disabled</span>
@@ -368,6 +370,7 @@
 
   <script>
     const POSITION_STORAGE_KEY = "momotaro_tree_layout_v1";
+    const SCENARIO_STORAGE_KEY = "momotaro_scenario_v1";
 
     const ui = {
       graph: document.getElementById("graph"),
@@ -391,6 +394,8 @@
       detailBgImg: document.getElementById("detail-bg-img"),
       detailBgSelect: document.getElementById("detail-bg-select"),
       exportBtn: document.getElementById("export-btn"),
+      saveBtn: document.getElementById("save-btn"),
+      clearSaveBtn: document.getElementById("clear-save-btn"),
       detailIncoming: document.getElementById("detail-incoming"),
       detailOutgoing: document.getElementById("detail-outgoing")
     };
@@ -982,6 +987,21 @@
       } catch (err) {
         setStatus(`書き出し失敗: ${err instanceof Error ? err.message : String(err)}`);
       }
+    });
+
+    ui.saveBtn.addEventListener("click", () => {
+      try {
+        const payload = JSON.stringify(buildScenarioPayload());
+        localStorage.setItem(SCENARIO_STORAGE_KEY, payload);
+        setStatus("シナリオを localStorage に保存しました。");
+      } catch (err) {
+        setStatus(`保存失敗: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    });
+
+    ui.clearSaveBtn.addEventListener("click", () => {
+      localStorage.removeItem(SCENARIO_STORAGE_KEY);
+      setStatus("保存データを削除しました。");
     });
 
     ui.graph.addEventListener("pointerdown", (event) => {
