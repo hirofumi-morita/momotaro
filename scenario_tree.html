@@ -146,6 +146,25 @@
       color: #d9e5f6;
     }
 
+    .detail-bg-img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin-top: 6px;
+      display: none;
+    }
+
+    .detail-bg-select {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(6, 10, 16, 0.7);
+      color: var(--text);
+      padding: 6px 8px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
     .detail-id {
       font-size: 12px;
       color: #ffd891;
@@ -283,6 +302,7 @@
     <button id="reload-btn" type="button">再読込</button>
     <button id="fit-btn" type="button">先頭へ移動</button>
     <button id="reset-layout-btn" type="button">レイアウト初期化</button>
+    <button id="export-btn" type="button">JSON書出</button>
     <button id="admin-btn" type="button">管理画面へ</button>
     <button id="edit-mode-btn" type="button">編集モード OFF</button>
     <span id="edit-mode-badge" class="badge">drag disabled</span>
@@ -318,6 +338,14 @@
           <h3>基本情報</h3>
           <div id="detail-id" class="detail-id">未選択</div>
           <p id="detail-text" class="detail-text">左のツリーでノードをクリックしてください。</p>
+        </section>
+
+        <section class="card">
+          <h3>背景画像</h3>
+          <select id="detail-bg-select" class="detail-bg-select">
+            <option value="">なし</option>
+          </select>
+          <img id="detail-bg-img" class="detail-bg-img" alt="背景画像" />
         </section>
 
         <section class="card">
@@ -360,6 +388,9 @@
       detailId: document.getElementById("detail-id"),
       detailText: document.getElementById("detail-text"),
       detailChoices: document.getElementById("detail-choices"),
+      detailBgImg: document.getElementById("detail-bg-img"),
+      detailBgSelect: document.getElementById("detail-bg-select"),
+      exportBtn: document.getElementById("export-btn"),
       detailIncoming: document.getElementById("detail-incoming"),
       detailOutgoing: document.getElementById("detail-outgoing")
     };
@@ -409,6 +440,7 @@
         scenes: data.scenes.map((scene) => ({
           id: String(scene.id || ""),
           text: String(scene.text || ""),
+          backgroundImage: scene.backgroundImage ? String(scene.backgroundImage) : "",
           nextSceneId: scene.nextSceneId ? String(scene.nextSceneId) : "",
           choices: Array.isArray(scene.choices)
             ? scene.choices.map((choice) => ({
@@ -419,6 +451,33 @@
             : []
         }))
       };
+    }
+
+    let availableImages = [];
+
+    function collectAvailableImages() {
+      const set = new Set();
+      scenario.scenes.forEach((scene) => {
+        if (scene.backgroundImage) set.add(scene.backgroundImage);
+      });
+      availableImages = [...set].sort();
+    }
+
+    function populateBgSelect(currentValue) {
+      ui.detailBgSelect.innerHTML = "";
+      const optNone = document.createElement("option");
+      optNone.value = "";
+      optNone.textContent = "なし";
+      ui.detailBgSelect.appendChild(optNone);
+
+      availableImages.forEach((img) => {
+        const opt = document.createElement("option");
+        opt.value = img;
+        opt.textContent = img.replace(/^assets\/momotaro\//, "");
+        ui.detailBgSelect.appendChild(opt);
+      });
+
+      ui.detailBgSelect.value = currentValue || "";
     }
 
     function loadSavedPositions() {
@@ -457,6 +516,7 @@
       nodeById.clear();
       sceneById.clear();
       scenario.scenes.forEach((scene) => sceneById.set(scene.id, scene));
+      collectAvailableImages();
 
       const ordered = [...scenario.scenes].sort((a, b) => {
         const c = chapterOf(a.id) - chapterOf(b.id);
@@ -702,9 +762,13 @@
 
     function renderDetails(sceneId) {
       const scene = sceneById.get(sceneId);
+
       if (!scene) {
         ui.detailId.textContent = "未選択";
         ui.detailText.textContent = "左のツリーでノードをクリックしてください。";
+        ui.detailBgImg.style.display = "none";
+        populateBgSelect("");
+        ui.detailBgSelect.disabled = true;
         renderList(ui.detailChoices, [], "選択肢なし");
         renderList(ui.detailIncoming, [], "流入なし");
         renderList(ui.detailOutgoing, [], "流出なし");
@@ -713,6 +777,16 @@
 
       ui.detailId.textContent = `${scene.id}`;
       ui.detailText.textContent = scene.text || "(本文なし)";
+
+      populateBgSelect(scene.backgroundImage || "");
+      ui.detailBgSelect.disabled = false;
+
+      if (scene.backgroundImage) {
+        ui.detailBgImg.src = scene.backgroundImage;
+        ui.detailBgImg.style.display = "block";
+      } else {
+        ui.detailBgImg.style.display = "none";
+      }
 
       const choices = (scene.choices || []).map((choice) => {
         const to = choice.nextSceneId ? ` -> ${choice.nextSceneId}` : "";
@@ -855,6 +929,59 @@
       const id = ui.sceneSelect.value;
       applyHighlight(id);
       renderDetails(id);
+    });
+
+    ui.detailBgSelect.addEventListener("change", () => {
+      if (!selectedSceneId) return;
+      const scene = sceneById.get(selectedSceneId);
+      if (!scene) return;
+      const newValue = ui.detailBgSelect.value;
+      scene.backgroundImage = newValue;
+      if (newValue) {
+        ui.detailBgImg.src = newValue;
+        ui.detailBgImg.style.display = "block";
+      } else {
+        ui.detailBgImg.style.display = "none";
+      }
+      setStatus(`背景画像を変更: ${selectedSceneId}`);
+    });
+
+    function buildScenarioPayload() {
+      return {
+        initialSceneId: scenario.initialSceneId,
+        scenes: scenario.scenes.map((scene) => {
+          const obj = {
+            id: scene.id,
+            text: scene.text,
+          };
+          if (scene.backgroundImage) obj.backgroundImage = scene.backgroundImage;
+          obj.choices = scene.choices.map((choice) => {
+            const c = { id: choice.id, label: choice.label };
+            if (choice.nextSceneId) c.nextSceneId = choice.nextSceneId;
+            return c;
+          });
+          if (scene.nextSceneId) obj.nextSceneId = scene.nextSceneId;
+          return obj;
+        })
+      };
+    }
+
+    ui.exportBtn.addEventListener("click", () => {
+      try {
+        const payload = JSON.stringify(buildScenarioPayload(), null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "momotaro_linear.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setStatus("JSONを書き出しました。");
+      } catch (err) {
+        setStatus(`書き出し失敗: ${err instanceof Error ? err.message : String(err)}`);
+      }
     });
 
     ui.graph.addEventListener("pointerdown", (event) => {
