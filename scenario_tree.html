@@ -63,7 +63,7 @@
 
     .main {
       display: grid;
-      grid-template-columns: 1fr 360px;
+      grid-template-columns: 1fr minmax(320px, 420px) 340px;
       min-height: 0;
     }
 
@@ -308,17 +308,22 @@
       background: rgba(240, 185, 88, 0.12);
     }
 
-    .preview-wrap {
-      padding: 10px;
-      border-bottom: 1px solid var(--line);
+    .preview-col {
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      background: rgba(8, 12, 18, 0.66);
       display: flex;
+      align-items: start;
       justify-content: center;
+      padding: 16px;
+      min-height: 0;
+      overflow: auto;
     }
 
     .preview-screen {
       position: relative;
       width: 100%;
-      max-width: 280px;
+      max-width: 380px;
       aspect-ratio: 9 / 16;
       border-radius: 12px;
       overflow: hidden;
@@ -344,10 +349,10 @@
 
     .preview-header {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
-      font-size: 8px;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      font-size: 12px;
       letter-spacing: 0.05em;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
       z-index: 1;
@@ -356,21 +361,21 @@
 
     .preview-story {
       position: absolute;
-      left: 8px;
-      right: 8px;
-      bottom: 8px;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
       background: rgba(14, 18, 25, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 8px;
-      padding: 8px;
+      border-radius: 12px;
+      padding: 14px;
       backdrop-filter: blur(4px);
       z-index: 1;
     }
 
     .preview-text {
-      margin: 0 0 6px;
-      font-size: 8px;
-      line-height: 1.7;
+      margin: 0 0 10px;
+      font-size: 14px;
+      line-height: 1.85;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
       display: -webkit-box;
       -webkit-line-clamp: 6;
@@ -380,22 +385,60 @@
 
     .preview-choices {
       display: grid;
-      gap: 3px;
+      gap: 6px;
     }
 
     .preview-choice {
       border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 6px;
+      border-radius: 10px;
       background: rgba(255, 255, 255, 0.12);
-      padding: 3px 6px;
-      font-size: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 120ms ease;
+    }
+
+    .preview-choice:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .preview-choice:active {
+      transform: translateY(0);
+    }
+
+    .preview-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
     }
 
     .preview-hint {
-      font-size: 7px;
+      font-size: 11px;
       opacity: 0.7;
-      margin-top: 4px;
+    }
+
+    .preview-btn {
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffcc66, #f4b942);
+      color: #2a1b00;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .preview-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .preview-btn:active {
+      transform: translateY(0);
     }
 
     .preview-empty {
@@ -404,12 +447,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 14px;
       color: var(--muted);
       z-index: 1;
     }
 
-    @media (max-width: 1200px) {
+    @media (max-width: 1400px) {
+      .main {
+        grid-template-columns: 1fr 340px;
+      }
+      .preview-col {
+        display: none;
+      }
+    }
+
+    @media (max-width: 900px) {
       .main {
         grid-template-columns: 1fr;
       }
@@ -457,19 +509,23 @@
       </div>
     </div>
 
-    <aside class="side">
-      <div class="side-head">ノード詳細（クリックで表示）</div>
-      <div class="preview-wrap">
-        <div id="preview-screen" class="preview-screen">
-          <div id="preview-empty" class="preview-empty">ノードを選択してください</div>
-          <div id="preview-header" class="preview-header" style="display:none;"></div>
-          <div id="preview-story" class="preview-story" style="display:none;">
-            <p id="preview-text" class="preview-text"></p>
-            <div id="preview-choices" class="preview-choices"></div>
+    <div class="preview-col">
+      <div id="preview-screen" class="preview-screen">
+        <div id="preview-empty" class="preview-empty">ノードを選択してください</div>
+        <div id="preview-header" class="preview-header" style="display:none;"></div>
+        <div id="preview-story" class="preview-story" style="display:none;">
+          <p id="preview-text" class="preview-text"></p>
+          <div id="preview-choices" class="preview-choices"></div>
+          <div class="preview-actions">
             <div id="preview-hint" class="preview-hint"></div>
+            <button id="preview-btn" class="preview-btn" type="button" style="display:none;">次へ進む</button>
           </div>
         </div>
       </div>
+    </div>
+
+    <aside class="side">
+      <div class="side-head">ノード詳細（クリックで表示）</div>
       <div class="side-body">
         <section class="card">
           <h3>基本情報</h3>
@@ -530,6 +586,7 @@
       previewText: document.getElementById("preview-text"),
       previewChoices: document.getElementById("preview-choices"),
       previewHint: document.getElementById("preview-hint"),
+      previewBtn: document.getElementById("preview-btn"),
       detailId: document.getElementById("detail-id"),
       detailText: document.getElementById("detail-text"),
       detailChoices: document.getElementById("detail-choices"),
@@ -912,6 +969,16 @@
       return m ? `第${m[1]}章` : "";
     }
 
+    let previewPlaying = false;
+
+    function navigatePreview(sceneId) {
+      const scene = sceneById.get(sceneId);
+      if (!scene) return;
+      previewPlaying = true;
+      applyHighlight(sceneId);
+      renderDetails(sceneId);
+    }
+
     function renderPreview(scene) {
       if (!scene) {
         ui.previewScreen.style.backgroundImage = "linear-gradient(135deg, #1f2a3f, #121722)";
@@ -942,15 +1009,25 @@
         const div = document.createElement("div");
         div.className = "preview-choice";
         div.textContent = `${i + 1}. ${choice.label}`;
+        if (choice.nextSceneId) {
+          div.dataset.nextScene = choice.nextSceneId;
+        }
         ui.previewChoices.appendChild(div);
       });
 
       if (isEnding) {
         ui.previewHint.textContent = "物語は完結しました。";
+        ui.previewBtn.textContent = "最初から";
+        ui.previewBtn.style.display = "inline-block";
+        ui.previewBtn.dataset.action = "restart";
       } else if (choices.length > 0) {
-        ui.previewHint.textContent = "選択肢を選んで物語を分岐させてください";
-      } else {
-        ui.previewHint.textContent = "クリック / Enter / Space で次へ";
+        ui.previewHint.textContent = "選択肢をクリックしてください";
+        ui.previewBtn.style.display = "none";
+      } else if (scene.nextSceneId) {
+        ui.previewHint.textContent = "";
+        ui.previewBtn.textContent = "次へ進む";
+        ui.previewBtn.style.display = "inline-block";
+        ui.previewBtn.dataset.action = scene.nextSceneId;
       }
     }
 
@@ -1141,6 +1218,25 @@
         ui.previewScreen.style.backgroundImage = "linear-gradient(135deg, #1f2a3f, #121722)";
       }
       setStatus(`背景画像を変更: ${selectedSceneId}`);
+    });
+
+    ui.previewChoices.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const choice = target.closest(".preview-choice");
+      if (!choice) return;
+      const nextScene = choice.dataset.nextScene;
+      if (nextScene) navigatePreview(nextScene);
+    });
+
+    ui.previewBtn.addEventListener("click", () => {
+      const action = ui.previewBtn.dataset.action;
+      if (!action) return;
+      if (action === "restart") {
+        navigatePreview(scenario.initialSceneId);
+      } else {
+        navigatePreview(action);
+      }
     });
 
     function buildScenarioPayload() {
